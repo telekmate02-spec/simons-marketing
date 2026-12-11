@@ -168,6 +168,59 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #login input { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); }
 #loginErr { color: var(--danger); font-size: 13px; min-height: 18px; }
 #loginReset { background: none; border: 0; color: var(--accent-text); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; justify-self: center; }
+
+/* app shell: left menu */
+.shell { display: flex; align-items: flex-start; gap: 20px; max-width: 1360px; margin: 0 auto; }
+.shell > .wrap { flex: 1; min-width: 0; margin: 0; }
+#side { position: sticky; top: 16px; width: 188px; flex: none; display: flex; flex-direction: column; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px; }
+#side .navbtn { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; color: var(--muted); font-family: var(--font-head); font-size: 13px; font-weight: 700; letter-spacing: 0.03em; padding: 11px 12px; border-radius: 10px; cursor: pointer; text-align: left; }
+#side .navbtn svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#side .navbtn:hover { color: var(--fg); background: var(--surface-2); }
+#side .navbtn[aria-current="page"] { color: var(--accent-text); background: color-mix(in srgb, var(--brand) 12%, var(--surface)); }
+@media (max-width: 820px) {
+  .shell { display: block; }
+  #side { position: fixed; z-index: 15; left: 0; right: 0; bottom: 0; top: auto; width: auto; flex-direction: row; gap: 2px; border-radius: 0; border-width: 1px 0 0; padding: 6px max(8px, env(safe-area-inset-left, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)); }
+  #side .navbtn { flex: 1; flex-direction: column; gap: 3px; font-size: 11px; padding: 7px 4px; justify-content: center; text-align: center; }
+  body { padding-bottom: 76px; }
+}
+.tabs { display: none; }
+
+/* home */
+.hhead h2 { font-family: var(--font-head); font-size: 22px; font-weight: 800; }
+.hhead p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; min-width: 0; }
+.kpi .v { font-family: var(--font-head); font-weight: 800; font-size: 26px; line-height: 1.1; color: var(--accent-text); overflow-wrap: anywhere; }
+.kpi .l { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+.kpi .s { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.hgrid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: start; }
+.hcard { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.hcard h3 { font-family: var(--font-head); font-size: 13px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent-text); }
+.hrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.hrow:first-of-type { border-top: 0; }
+.hrow .n { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.hrow .d { font-size: 12px; color: var(--muted); }
+.hrow .a { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 14px; text-align: right; white-space: nowrap; }
+.chip2 { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
+.chip2.run { background: color-mix(in srgb, var(--brand) 16%, var(--surface)); color: var(--accent-text); }
+.chip2.soon { background: color-mix(in srgb, #1F5FBF 14%, var(--surface)); color: #1F5FBF; }
+.chip2.past { background: var(--plan-bg); color: var(--muted); }
+.hbar { display: grid; gap: 4px; padding: 5px 0; }
+.hbar .top { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+.hbar .top span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.hbar .trk { height: 12px; background: var(--plan-bg); border-radius: 6px; overflow: hidden; }
+.hbar .trk i { display: block; height: 100%; min-width: 2px; background: var(--accent); border-radius: 6px; }
+.todo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.todo:first-of-type { border-top: 0; }
+.todo b { color: var(--warn); font-family: var(--font-head); font-size: 16px; margin-right: 6px; }
+.hlinks { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 980px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hgrid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 420px) { .kpi .v { font-size: 22px; } .kpi { padding: 13px 14px; } }
+
+/* mail settings */
+.mailcfg { grid-column: 1 / -1; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--surface-2); }
+.mailcfg summary { cursor: pointer; padding: 10px 0; font-size: 13px; font-weight: 600; }
+.mailcfg .field { margin-bottom: 8px; }
 /* campaign cards */
 #ledger { display: flex; flex-direction: column; gap: 12px; }
 .camp { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
@@ -333,6 +386,12 @@ td.dim, td.dim .num { color: var(--muted); }
 </head>
 <body>
 
+<div class="shell">
+<nav id="side" aria-label="Menü">
+  <button class="navbtn" type="button" data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><span>Főoldal</span></button>
+  <button class="navbtn" type="button" data-view="sur"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Felületek</span></button>
+  <button class="navbtn" type="button" data-view="exp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg><span>Kampányok</span></button>
+</nav>
 <div class="wrap">
   <div class="bar brand">
     <div class="brand-id">
@@ -362,9 +421,18 @@ td.dim, td.dim .num { color: var(--muted); }
 
   <p id="status" role="status" aria-live="polite">Betöltés…</p>
 
-  <div class="tabs" role="tablist" aria-label="Nézetek">
-    <button class="tab" id="tabSur" type="button" role="tab" aria-selected="true">Felületek</button>
-    <button class="tab" id="tabExp" type="button" role="tab" aria-selected="false">Kiadások és kampányok</button>
+
+  <div class="view" id="viewHome" hidden>
+    <div class="hhead"><h2>Főoldal</h2><p id="hSub"></p></div>
+    <div class="kpis" id="hKpis"></div>
+    <div class="hgrid">
+      <section class="hcard" aria-label="Kampányok"><h3>Kampányok</h3><div id="hCamps"></div><div class="hlinks"><button class="btn" type="button" data-go="exp">Összes kampány</button></div></section>
+      <section class="hcard" aria-label="Kiadások kampányonként"><h3>Kiadások kampányonként</h3><div id="hBars"></div></section>
+    </div>
+    <div class="hgrid">
+      <section class="hcard" aria-label="Felületek"><h3>Felületek típusonként</h3><div id="hSur"></div><div class="hlinks"><button class="btn" type="button" data-go="sur">Összes felület</button></div></section>
+      <section class="hcard" aria-label="Teendők"><h3>Figyelmet igényel</h3><div id="hTodo"></div></section>
+    </div>
   </div>
 
   <div class="view" id="viewExp" hidden>
@@ -392,7 +460,7 @@ td.dim, td.dim .num { color: var(--muted); }
   <section id="ledger" aria-label="Kampányok"></section>
   </div>
 
-  <div class="view" id="viewSur">
+  <div class="view" id="viewSur" hidden>
     <section class="sstats" id="sStats" aria-label="Felületek összesítése"></section>
     <section class="sfil" aria-label="Felület szűrők">
       <div class="field sq"><label for="sq">Keresés</label><input id="sq" type="search" placeholder="Felület, lokáció, kontakt, telefon, e-mail…" autocomplete="off"></div>
@@ -413,6 +481,7 @@ td.dim, td.dim .num { color: var(--muted); }
     </section>
     <section id="surList" aria-label="Felületek"></section>
   </div>
+</div>
 </div>
 
 <div id="scrim" hidden></div>
@@ -536,6 +605,19 @@ td.dim, td.dim .num { color: var(--muted); }
       <button class="btn" type="button" id="bk-copy">Üzenet másolása</button>
       <button class="btn" type="button" id="bk-copyto">Cím másolása</button>
     </div>
+    <div class="bk-acts" id="bk-sendrow">
+      <button class="btn primary" type="button" id="bk-send">Küldés az appból</button>
+      <span class="hint" id="bk-sendmsg" role="status"></span>
+    </div>
+    <details class="mailcfg" id="mailcfg">
+      <summary>E-mail küldés beállítása (egyszeri)</summary>
+      <div class="field"><label for="mc-service">EmailJS Service ID</label><input id="mc-service" autocomplete="off" placeholder="service_xxxxxxx"></div>
+      <div class="field"><label for="mc-template">EmailJS Template ID</label><input id="mc-template" autocomplete="off" placeholder="template_xxxxxxx"></div>
+      <div class="field"><label for="mc-key">EmailJS Public Key</label><input id="mc-key" autocomplete="off" placeholder="Public Key"></div>
+      <div class="field"><label for="mc-name">Feladó neve</label><input id="mc-name" autocomplete="off" placeholder="Simon's Burger Marketing"></div>
+      <button class="btn primary" type="button" id="mc-save">Beállítás mentése</button>
+      <p class="hint" style="padding:8px 0">A sablonban ezek a mezők kellenek: <code>{{to_email}}</code>, <code>{{subject}}</code>, <code>{{message}}</code>, <code>{{reply_to}}</code>, <code>{{from_name}}</code>. A beállítás az adatbázisban van, a GitHubra nem kerül fel.</p>
+    </details>
     <p class="hint full">A levél nem megy el magától: a gomb megnyitja a levélíró ablakot a kitöltött címzettel és szöveggel, a küldést te nyomod meg. Ha a céges leveleződ nem Gmail vagy Outlook, használd a másolást.</p>
   </div>
 </aside>
@@ -614,7 +696,7 @@ td.dim, td.dim .num { color: var(--muted); }
   var NOCONTACT = 'Nincs kontakt';
 
   var state = { rows: [], rate: 364.11, rateAsOf: '', loaded: false, canWrite: true, editing: null, opened: new Set(),
-    sur: [], sfCat: '', sfUse: '', camps: [], cEditing: null, surLoaded: false, view: 'sur', sEditing: null, sOpened: new Set(), locs: [] };
+    sur: [], sfCat: '', sfUse: '', camps: [], cEditing: null, surLoaded: false, view: 'sur', sEditing: null, sOpened: new Set(), locs: [], mail: null };
   var sDelArmed = null;
   var flashT = null;
   var db = null;
@@ -874,6 +956,7 @@ td.dim, td.dim .num { color: var(--muted); }
   }
 
   function render() {
+    if (state.view === 'home') { renderHome(); return; }
     if (state.view === 'sur') { renderSur(); return; }
     var rows = filtered();
     renderSummary(rows);
@@ -1285,19 +1368,24 @@ td.dim, td.dim .num { color: var(--muted); }
     renderSur();
   }
 
+  var HASHES = { home: '#fooldal', sur: '#feluletek', exp: '#kampanyok' };
   function setView(v) {
     state.view = v;
+    $('viewHome').hidden = v !== 'home';
     $('viewExp').hidden = v !== 'exp';
     $('viewSur').hidden = v !== 'sur';
-    $('tabSur').setAttribute('aria-selected', String(v === 'sur'));
-    $('tabExp').setAttribute('aria-selected', String(v === 'exp'));
+    Array.prototype.forEach.call(document.querySelectorAll('#side .navbtn'), function (b) {
+      if (b.getAttribute('data-view') === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
     $('addBtn').textContent = v === 'sur' ? 'Új felület' : 'Új tétel';
+    $('addBtn').hidden = v === 'home' || !state.canWrite;
     $('addLocBtn').hidden = v !== 'sur' || !state.canWrite;
-    var h = v === 'sur' ? '#feluletek' : '#kiadasok';
-    if (location.hash !== h) { try { history.replaceState(null, '', h); } catch (e) { /* ignore */ } }
+    var h = HASHES[v];
+    if (location.hash !== h) { try { history.replaceState(null, '', location.pathname + location.search + h); } catch (e) { /* ignore */ } }
+    window.scrollTo(0, 0);
     render();
   }
-  function viewFromHash() { return location.hash === '#kiadasok' ? 'exp' : 'sur'; }
+  function viewFromHash() { return location.hash === '#feluletek' ? 'sur' : (location.hash === '#kampanyok' || location.hash === '#kiadasok') ? 'exp' : 'home'; }
 
   function addCtRow(c) {
     var row = el('div', { class: 'cform-ct' },
@@ -1430,8 +1518,80 @@ td.dim, td.dim .num { color: var(--muted); }
     state.cEditing = null;
   }
 
+  /* ---------- főoldal ---------- */
+  function todayISO() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function campState(name) {
+    var c = campDoc(name), t = todayISO();
+    if (!c || !c.start) return 'unknown';
+    var end = c.end || c.start;
+    if (t < c.start) return 'soon';
+    if (t > end) return 'past';
+    return 'run';
+  }
+  function renderHome() {
+    var rows = state.rows, sur = state.sur;
+    var d = new Date();
+    $('hSub').textContent = d.toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+    var names = uniq(rows.map(function (r) { return r.campaign || 'Kampány nélkül'; }));
+    var locs = uniq(sur.map(function (r) { return r.loc; }).filter(Boolean).concat(state.locs));
+    var avail = sur.filter(function (r) { return r.avail === 'Elérhető'; }).length;
+    var used = sur.filter(function (r) { return r.status === 'Használt'; }).length;
+    var running = names.filter(function (n) { return campState(n) === 'run'; }).length;
+    var kp = $('hKpis'); kp.textContent = '';
+    function kpi(v, l, sub) { kp.append(el('div', { class: 'kpi' }, el('div', { class: 'v', text: v }), el('div', { class: 'l', text: l }), sub ? el('div', { class: 's', text: sub }) : null)); }
+    kpi(state.loaded ? fmtHuf(sumRows(rows)) : '–', 'Összes elszámolt költség', 'EUR-os tételek átszámítva');
+    kpi(String(names.length), 'Kampány', running ? running + ' folyamatban' : 'jelenleg egy sem fut');
+    kpi(String(sur.length), 'Felület', avail + ' elérhető · ' + used + ' használt');
+    kpi(String(locs.length), 'Lokáció', '');
+
+    var cl = $('hCamps'); cl.textContent = '';
+    var order = { run: 0, soon: 1, unknown: 2, past: 3 };
+    var list = names.map(function (n) { return { n: n, st: campState(n), c: campDoc(n), sum: sumRows(rows.filter(function (r) { return (r.campaign || 'Kampány nélkül') === n; })) }; });
+    list.sort(function (a, b) {
+      if (order[a.st] !== order[b.st]) return order[a.st] - order[b.st];
+      var sa = a.c && a.c.start || '', sb = b.c && b.c.start || '';
+      return a.st === 'past' ? (sa < sb ? 1 : -1) : (sa < sb ? -1 : sa > sb ? 1 : 0);
+    });
+    if (!list.length) cl.append(el('p', { class: 'hint', text: 'Még nincs kampány.' }));
+    list.slice(0, 6).forEach(function (x) {
+      var lab = { run: 'Folyamatban', soon: 'Közelgő', past: 'Lezárult', unknown: '' }[x.st];
+      var dt = campDates(x.n);
+      cl.append(el('div', { class: 'hrow' },
+        el('div', null, el('span', { class: 'n', text: x.n }), lab ? el('span', { class: 'chip2 ' + x.st, text: lab }) : null, el('div', { class: 'd', text: dt || 'Időszak nincs megadva' })),
+        el('div', { class: 'a', text: x.sum ? fmtHuf(x.sum) : '–' })));
+    });
+
+    var bars = $('hBars'); bars.textContent = '';
+    var byC = list.filter(function (x) { return x.sum > 0; }).sort(function (a, b) { return b.sum - a.sum; }).slice(0, 6);
+    if (!byC.length) bars.append(el('p', { class: 'hint', text: 'Még nincs elszámolt költség.' }));
+    var mx = byC.length ? byC[0].sum : 1;
+    byC.forEach(function (x) {
+      var i = el('i'); i.style.width = Math.max(1, x.sum / mx * 100) + '%';
+      bars.append(el('div', { class: 'hbar' }, el('div', { class: 'top' }, el('span', { text: x.n }), el('span', { text: fmtHuf(x.sum) })), el('div', { class: 'trk' }, i)));
+    });
+
+    var sb = $('hSur'); sb.textContent = '';
+    var cats = SCATS.map(function (c) { return [c, sur.filter(function (r) { return r.cat === c; }).length]; }).filter(function (c) { return c[1] > 0; });
+    var cm = cats.length ? Math.max.apply(null, cats.map(function (c) { return c[1]; })) : 1;
+    cats.forEach(function (c) {
+      var i = el('i'); i.style.width = Math.max(1, c[1] / cm * 100) + '%';
+      sb.append(el('div', { class: 'hbar' }, el('div', { class: 'top' }, el('span', { text: c[0] }), el('span', { text: String(c[1]) })), el('div', { class: 'trk' }, i)));
+    });
+
+    var td = $('hTodo'); td.textContent = '';
+    var miss = rows.filter(function (r) { return r.status === 'Összeg hiányzik'; }).length;
+    var noMail = sur.filter(function (r) { return r.loc && GENERIC_LOCS.indexOf(r.loc) === -1 && !bkContacts(r).length; }).length;
+    var noDate = names.filter(function (n) { var c = campDoc(n); return !c || !c.start; }).length;
+    function todo(n, txt, go) { if (!n) return; td.append(el('div', { class: 'todo' }, el('span', null, el('b', { text: String(n) }), txt), el('button', { class: 'btn', type: 'button', text: 'Megnyitás', onclick: function () { setView(go); } }))); }
+    todo(miss, 'tétel összege hiányzik', 'exp');
+    todo(noDate, 'kampánynak nincs időszaka', 'exp');
+    todo(noMail, 'felületnek nincs e-mail kontaktja', 'sur');
+    if (!td.childNodes.length) td.append(el('p', { class: 'hint', text: 'Minden rendben, nincs hiányzó adat.' }));
+  }
+
   /* ---------- foglalás / árajánlatkérés ---------- */
-  var BK = { id: null, edited: false };
+  var MAILFIELDS = [['mc-service', 'serviceId'], ['mc-template', 'templateId'], ['mc-key', 'publicKey'], ['mc-name', 'fromName']];
+  var BK = { id: null, edited: false, confirm: false };
   var GIVEN_FIRST = ['Norbert Schiller'];
   function greetName(full) {
     full = String(full || '').trim();
@@ -1491,8 +1651,37 @@ td.dim, td.dim .num { color: var(--muted); }
     set('bk-mailto', 'mailto:' + to + '?subject=' + sj + '&body=' + bd);
     $('bk-copy').disabled = !ok;
     $('bk-copyto').disabled = !to;
+    $('bk-send').disabled = !(on && state.mail && state.mail.serviceId);
+    $('bk-send').textContent = 'Küldés az appból';
+    BK.confirm = false;
     $('bk-hint').textContent = !ok ? 'Előbb add meg a bérlés időszakát (egy napnál: ugyanaz a kezdő és záró dátum), utána jelennek meg a levélküldési lehetőségek.'
       : (!to ? (cs.length ? 'Válassz címzettet.' : 'Ehhez a felülethez nincs e-mail cím megadva, a szöveget kimásolhatod.') : '');
+  }
+
+  async function bkSend() {
+    var r = bkRow(); if (!r) return;
+    var m = state.mail, to = $('bk-to').value, msg = $('bk-sendmsg'), btn = $('bk-send');
+    if (!m || !m.serviceId || !m.templateId || !m.publicKey) { $('mailcfg').open = true; msg.textContent = 'Előbb add meg az e-mail küldés beállítását.'; return; }
+    if (!BK.confirm) { BK.confirm = true; btn.textContent = 'Biztosan elküldöd? Kattints még egyszer'; msg.textContent = 'Címzett: ' + to; return; }
+    btn.disabled = true; msg.textContent = 'Küldés…';
+    var u = firebase.auth().currentUser, replyTo = u && u.email || '';
+    try {
+      var res = await fetch('https://api.emailjs.com/api/v1.0/email/send', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ service_id: m.serviceId, template_id: m.templateId, user_id: m.publicKey,
+          template_params: { to_email: to, subject: $('bk-subj').value, message: $('bk-body').value, reply_to: replyTo, from_name: m.fromName || "Simon's Burger Marketing" } }) });
+      if (!res.ok) throw new Error(await res.text());
+      msg.textContent = 'Elküldve: ' + to;
+      try { await db.collection('sent').doc(newId().replace(/^e/, 'm')).set({ at: new Date().toISOString(), by: replyTo, to: to, subject: $('bk-subj').value, surface: r.id, period: bkPeriod() }); } catch (x) { /* napló nélkül is jó */ }
+      flash('A levél elment: ' + to);
+    } catch (x) {
+      msg.textContent = 'A küldés nem sikerült. Ellenőrizd a beállítást, vagy használd a Gmail/Outlook gombot.';
+    }
+    BK.confirm = false; btn.textContent = 'Küldés az appból'; btn.disabled = false;
+  }
+  async function mailSave() {
+    var o = { serviceId: $('mc-service').value.trim(), templateId: $('mc-template').value.trim(), publicKey: $('mc-key').value.trim(), fromName: $('mc-name').value.trim() };
+    if (!o.serviceId || !o.templateId || !o.publicKey) { $('bk-sendmsg').textContent = 'Mindhárom azonosító kötelező.'; return; }
+    try { await db.doc('settings/email').set(o); $('bk-sendmsg').textContent = 'Beállítás elmentve.'; $('mailcfg').open = false; } catch (x) { $('bk-sendmsg').textContent = 'A mentés nem sikerült.'; }
   }
   function bkGreetFromSel() {
     var r = bkRow(); if (!r) return;
@@ -1507,6 +1696,8 @@ td.dim, td.dim .num { color: var(--muted); }
     var sum = $('bk-sum'); sum.textContent = '';
     sum.append(el('b', { text: r.name || '–' }), el('span', { text: [r.loc, r.cat, r.status === 'Használt' ? 'használt' : ''].filter(Boolean).join(' · ') }));
     $('bk-start').value = ''; $('bk-end').value = '';
+    MAILFIELDS.forEach(function (f) { $(f[0]).value = state.mail && state.mail[f[1]] || ''; });
+    $('bk-sendmsg').textContent = '';
     var sel = $('bk-to'); sel.textContent = '';
     var cs = bkContacts(r);
     if (!cs.length) sel.append(el('option', { value: '', text: 'Nincs e-mail cím' }));
@@ -1530,6 +1721,8 @@ td.dim, td.dim .num { color: var(--muted); }
     $('bk-subj').addEventListener('input', bkLinks);
     $('bk-body').addEventListener('input', bkLinks);
     $('bk-copy').addEventListener('click', function () { copyText($('bk-subj').value + '\n\n' + $('bk-body').value); });
+    $('bk-send').addEventListener('click', bkSend);
+    $('mc-save').addEventListener('click', mailSave);
     $('bk-copyto').addEventListener('click', function () { copyText($('bk-to').value); });
   }
   function openLoc() {
@@ -1582,8 +1775,8 @@ td.dim, td.dim .num { color: var(--muted); }
   function bind() {
     fillStaticSelects();
     $('addBtn').addEventListener('click', function () { if (state.view === 'sur') openSur(null); else openPanel(null); });
-    $('tabSur').addEventListener('click', function () { setView('sur'); });
-    $('tabExp').addEventListener('click', function () { setView('exp'); });
+    Array.prototype.forEach.call(document.querySelectorAll('#side .navbtn'), function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-view')); }); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-go')); }); });
     window.addEventListener('hashchange', function () { var v = viewFromHash(); if (v !== state.view) setView(v); });
     $('sCloseBtn').addEventListener('click', closeSur);
     $('sCancelBtn').addEventListener('click', closeSur);
@@ -1743,6 +1936,11 @@ td.dim, td.dim .num { color: var(--muted); }
       rebuildSurOptions();
       render();
     }, function () { /* lokáció lista nélkül is működik */ });
+
+    db.doc('settings/email').onSnapshot(function (s) {
+      state.mail = s.exists ? s.data() : null;
+      if (!$('bpanel').hidden) bkLinks();
+    }, function () { /* küldés beállítás nélkül is működik */ });
 
     db.doc('settings/fx').onSnapshot(function (s) {
       if (s.exists) {
