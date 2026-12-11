@@ -572,6 +572,7 @@ td.dim, td.dim .num { color: var(--muted); }
       <div class="field full"><label for="c-name">Kampány neve</label><input id="c-name" autocomplete="off"></div>
       <div class="field"><label for="c-start">Kezdő dátum</label><input id="c-start" type="date"></div>
       <div class="field"><label for="c-end">Záró dátum</label><input id="c-end" type="date"></div>
+      <label class="field full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="c-one" style="width:auto"> Egynapos kampány (csak a kezdő dátum)</label>
       <p class="hint full">Átnevezéskor a kampány összes tétele az új néven jelenik meg.</p>
     </div>
     <p id="cFormErr" role="alert"></p>
@@ -751,6 +752,11 @@ td.dim, td.dim .num { color: var(--muted); }
     if (cur === 'EUR') return (Number.isInteger(n) ? nfInt.format(n) : nfDec.format(n)) + ' €';
     return Number.isInteger(n) ? fmtHuf(n) : nfDec.format(n) + ' Ft';
   }
+  function rowMonth(r) {
+    if (r.month) return r.month;
+    var c = state.camps.find(function (x) { return x.name === r.campaign; });
+    return c && c.start ? c.start.slice(0, 7) : '';
+  }
   function monthLabel(k) {
     if (!k) return 'Időszak nélkül';
     var p = k.split('-');
@@ -787,8 +793,8 @@ td.dim, td.dim .num { color: var(--muted); }
       if (ft && r.type !== ft) return false;
       if (fs && r.status !== fs) return false;
       if (fm) {
-        if (fm === NONE) { if (r.month) return false; }
-        else if (r.month !== fm) return false;
+        if (fm === NONE) { if (rowMonth(r)) return false; }
+        else if (rowMonth(r) !== fm) return false;
       }
       if (q) {
         var hay = [r.item, r.location, r.note, r.campaign].join(' ').toLowerCase();
@@ -839,7 +845,7 @@ td.dim, td.dim .num { color: var(--muted); }
     var camps = groupByCampaign(rows).map(function (g) { return [g[0], g[0]]; });
     fillSelect($('fCamp'), 'Minden kampány', camps);
     fillSelect($('fType'), 'Minden típus', uniq(rows.map(function (r) { return r.type; }).filter(Boolean)).sort().map(function (t) { return [t, t]; }));
-    var months = uniq(rows.map(function (r) { return r.month || ''; }));
+    var months = uniq(rows.map(function (r) { return rowMonth(r); }));
     var real = months.filter(Boolean).sort().map(function (m) { return [m, monthLabel(m)]; });
     if (months.indexOf('') !== -1) real.push([NONE, 'Időszak nélkül']);
     fillSelect($('fMonth'), 'Minden időszak', real);
@@ -892,7 +898,7 @@ td.dim, td.dim .num { color: var(--muted); }
       return Array.from(m.entries());
     }
     var byCamp = sumMap(function (r) { return r.campaign || 'Kampány nélkül'; }).sort(function (a, b) { return b[1] - a[1]; });
-    var byMonth = sumMap(function (r) { return r.month || ''; }).sort(function (a, b) {
+    var byMonth = sumMap(function (r) { return rowMonth(r); }).sort(function (a, b) {
       if (!a[0]) return 1; if (!b[0]) return -1; return a[0] < b[0] ? -1 : 1;
     }).map(function (e) { return [monthLabel(e[0]), e[1]]; });
     var byType = sumMap(function (r) { return r.type || 'Egyéb'; }).sort(function (a, b) { return b[1] - a[1]; });
@@ -929,11 +935,11 @@ td.dim, td.dim .num { color: var(--muted); }
     var months = uniq(rows.map(function (r) { return r.month || ''; })).sort().map(monthLabel);
     var locs = uniq(rows.map(function (r) { return r.location; }).filter(Boolean));
     var missing = rows.filter(function (r) { return r.status === 'Összeg hiányzik'; }).length;
-    var meta = [months.join(', '), locs.join(', ')].filter(Boolean).join(' · ');
+    var meta = [locs.join(', ')].filter(Boolean).join(' · ');
     var d = el('details', { class: 'camp' },
       el('summary', null,
         el('div', { class: 'camp-title' }, el('h2', { text: name }),
-          el('p', { class: 'camp-dates' + (campDates(name) ? '' : ' none'), text: campDates(name) || 'Egynapos kampány' }),
+          campDates(name) ? el('p', { class: 'camp-dates', text: campDates(name) }) : null,
           el('p', { class: 'camp-meta', text: meta })),
         state.canWrite ? el('button', { class: 'btn ghost', type: 'button', text: 'Név és időszak', onclick: function (e) { e.preventDefault(); e.stopPropagation(); openCamp(name); } }) : null,
         missing ? el('span', { class: 'pill warn', text: missing + ' hiányzó összeg' }) : null,
@@ -1513,8 +1519,14 @@ td.dim, td.dim .num { color: var(--muted); }
   function campDates(name) {
     var c = campDoc(name);
     if (!c || (!c.start && !c.end)) return null;
+    if (c.start && c.end && c.start === c.end) return fmtDate(c.start);
     if (c.start && c.end) return fmtDate(c.start) + ' – ' + fmtDate(c.end);
     return c.start ? fmtDate(c.start) : fmtDate(c.end);
+  }
+  function syncOne() {
+    var one = $('c-one').checked;
+    $('c-end').disabled = one;
+    if (one) $('c-end').value = $('c-start').value;
   }
   function openCamp(name) {
     var c = campDoc(name);
@@ -1523,6 +1535,8 @@ td.dim, td.dim .num { color: var(--muted); }
     $('c-name').value = name;
     $('c-start').value = c && c.start || '';
     $('c-end').value = c && c.end || '';
+    $('c-one').checked = !!(c && c.start && c.start === (c.end || c.start));
+    syncOne();
     $('scrim').hidden = false;
     $('cpanel').hidden = false;
     $('c-name').focus();
@@ -1766,6 +1780,7 @@ td.dim, td.dim .num { color: var(--muted); }
     var err = $('cFormErr'); err.textContent = '';
     var old = state.cEditing;
     var name = $('c-name').value.trim(), s = $('c-start').value, en = $('c-end').value;
+    if ($('c-one').checked) { if (!s) { err.textContent = 'Egynapos kampánynál add meg a napot.'; return; } en = s; }
     if (!name) { err.textContent = 'Add meg a kampány nevét.'; return; }
     if (s && en && en < s) { err.textContent = 'A záró dátum nem lehet a kezdő előtt.'; return; }
     if (name !== old && state.rows.some(function (r) { return r.campaign === name; })) { err.textContent = 'Ilyen nevű kampány már van.'; return; }
@@ -1788,6 +1803,8 @@ td.dim, td.dim .num { color: var(--muted); }
 
   /* ---------- wiring ---------- */
   function bind() {
+    $('c-one').addEventListener('change', syncOne);
+    $('c-start').addEventListener('input', function () { if ($('c-one').checked) $('c-end').value = $('c-start').value; });
     fillStaticSelects();
     $('addBtn').addEventListener('click', function () { openPanel(null); });
     (function () {
