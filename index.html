@@ -184,6 +184,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
   body { padding-bottom: 76px; }
 }
 .tabs { display: none; }
+.menubtn { flex: none; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.55); background: transparent; color: #fff; border-radius: 10px; cursor: pointer; margin-right: 4px; }
+.menubtn:hover { background: rgba(255,255,255,0.14); }
+.menubtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+body.nav-hidden #side { display: none; }
+@media (max-width: 820px) { body.nav-hidden { padding-bottom: 0; } }
 
 /* home */
 .hhead h2 { font-family: var(--font-head); font-size: 22px; font-weight: 800; }
@@ -395,6 +400,7 @@ td.dim, td.dim .num { color: var(--muted); }
 <div class="wrap">
   <div class="bar brand">
     <div class="brand-id">
+      <button class="menubtn" id="menuBtn" type="button" aria-label="Menü megnyitása / bezárása" aria-controls="side" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <span class="logo" role="img" aria-label="Simon's Burger"></span>
       <div>
         <h1>Marketing összesítő</h1>
@@ -1775,6 +1781,16 @@ td.dim, td.dim .num { color: var(--muted); }
   function bind() {
     fillStaticSelects();
     $('addBtn').addEventListener('click', function () { if (state.view === 'sur') openSur(null); else openPanel(null); });
+    (function () {
+      var mb = $('menuBtn');
+      function apply(hidden) { document.body.classList.toggle('nav-hidden', hidden); mb.setAttribute('aria-expanded', String(!hidden)); }
+      var saved = false; try { saved = localStorage.getItem('navHidden') === '1'; } catch (e) { /* ignore */ }
+      apply(saved);
+      mb.addEventListener('click', function () {
+        var h = !document.body.classList.contains('nav-hidden'); apply(h);
+        try { localStorage.setItem('navHidden', h ? '1' : '0'); } catch (e) { /* ignore */ }
+      });
+    })();
     Array.prototype.forEach.call(document.querySelectorAll('#side .navbtn'), function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-view')); }); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-go')); }); });
     window.addEventListener('hashchange', function () { var v = viewFromHash(); if (v !== state.view) setView(v); });
