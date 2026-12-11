@@ -177,6 +177,7 @@ body.nav-open #side { transform: none; visibility: visible; transition: transfor
 #side .sidehead { font-family: var(--font-head); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 4px 12px 10px; }
 #side .navbtn { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: transparent; color: var(--muted); font-family: var(--font-head); font-size: 15px; font-weight: 700; letter-spacing: 0.02em; padding: 13px 12px; border-radius: 10px; cursor: pointer; text-align: left; }
 #side .navbtn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#side .navbtn.logout { margin-top: auto; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; padding-top: 16px; }
 #side .navbtn:hover { color: var(--fg); background: var(--surface-2); }
 #side .navbtn[aria-current="page"] { color: var(--accent-text); background: color-mix(in srgb, var(--brand) 12%, var(--surface)); }
 #navscrim { position: fixed; inset: 0; z-index: 29; background: rgba(0, 0, 0, 0.4); }
@@ -440,6 +441,7 @@ td.dim, td.dim .num { color: var(--muted); }
   <button class="navbtn" type="button" data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><span>Főoldal</span></button>
   <button class="navbtn" type="button" data-view="sur"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Felületek</span></button>
   <button class="navbtn" type="button" data-view="exp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg><span>Kampányok</span></button>
+  <button class="navbtn logout" id="logoutBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H9"/><path d="M16 8l4 4-4 4"/><path d="M20 12H9"/></svg><span>Kilépés</span></button>
 </nav>
 <div id="navscrim" hidden></div>
 <div class="wrap">
@@ -456,7 +458,6 @@ td.dim, td.dim .num { color: var(--muted); }
       <button class="btn" id="instBtn" type="button" hidden>Telepítés</button>
       <button class="btn" id="importBtn" type="button" hidden>Adatimport</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
-      <button class="btn" id="logoutBtn" type="button">Kilépés</button>
       <span class="addwrap" id="addWrap" hidden>
         <button class="btn primary" id="addSurBtn" type="button" aria-haspopup="true" aria-expanded="false">Hozzáadás ▾</button>
         <div class="addmenu" id="addMenu" role="menu" hidden>
