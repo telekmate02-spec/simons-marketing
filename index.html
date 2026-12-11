@@ -1408,7 +1408,7 @@ td.dim, td.dim .num { color: var(--muted); }
       stat(rows.length, sFilterActive() ? 'Találat' : 'Felület'),
       stat(rows.filter(function (r) { return (r.avail || '') === 'Elérhető'; }).length, 'Elérhető'),
       stat(rows.filter(function (r) { return r.status === 'Használt'; }).length, 'Használt'),
-      stat(uniq(rows.map(function (r) { return r.loc; })).length, 'Lokáció'),
+      stat(uniq(rows.map(function (r) { return r.loc; })).filter(function (l) { return l && GENERIC_LOCS.indexOf(l) === -1; }).length, 'Lokáció'),
       stat(uniq([].concat.apply([], rows.map(contactNames))).filter(function (n) { return n !== NOCONTACT; }).length, 'Kontakt'));
     if (!state.surLoaded) { host.append(el('div', { class: 'empty' }, el('p', { text: 'Betöltés…' }))); return; }
     if (!state.sur.length) {
@@ -1607,6 +1607,7 @@ td.dim, td.dim .num { color: var(--muted); }
     $('hSub').textContent = d.toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
     var names = uniq(rows.map(function (r) { return r.campaign || 'Kampány nélkül'; }));
     var locs = uniq(sur.map(function (r) { return r.loc; }).filter(Boolean).concat(state.locs));
+    locs = locs.filter(function (l) { return GENERIC_LOCS.indexOf(l) === -1; });
     var avail = sur.filter(function (r) { return r.avail === 'Elérhető'; }).length;
     var used = sur.filter(function (r) { return r.status === 'Használt'; }).length;
     var running = names.filter(function (n) { return campState(n) === 'run'; }).length;
