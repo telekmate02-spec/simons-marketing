@@ -1,6 +1,7 @@
 # Simon's Burger – Marketing összesítő
 
-Az app forrása (`index.html`). Jelenleg claude.ai artifactként fut, az adatai a claude.ai adatbázisában vannak.
-A repóban nincsenek üzleti adatok (kontaktok, árak), azok az adatbázisban találhatók.
+Belépéshez kötött, telepíthető webapp (PWA). Az adatok a Firebase Firestore-ban vannak, a belépés Firebase Authentication (e-mail + jelszó).
+A repóban nincsenek üzleti adatok; az adatokhoz csak a Firestore szabályokban engedélyezett felhasználók férnek hozzá.
 
-Önálló, telepíthető (PWA), belépéshez kötött változathoz külső adatbázis és bejelentkezés kell (pl. Firebase).
+- Megnyitás: GitHub Pages link (Settings → Pages → `main` ág, `/` mappa).
+- Telepítés: telefonon "Főképernyőhöz adás", gépen a böngésző telepítés ikonja / a Telepítés gomb.
