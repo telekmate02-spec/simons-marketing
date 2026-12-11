@@ -328,6 +328,49 @@ td.dim, td.dim .num { color: var(--muted); }
   .bar.brand h1 { font-size: 16px; }
 }
 
+/* ---- telefonos finomhangolás ---- */
+@media (max-width: 600px) {
+  body { font-size: 15px; }
+  input, select, textarea { font-size: 16px; }
+  .btn { min-height: 40px; }
+  .bar.brand { padding: 14px; border-radius: 14px; }
+  .bar.brand .btn { padding: 7px 12px; min-height: 36px; font-size: 14px; }
+  .kpi .v { font-size: 22px; }
+  .total .big { font-size: 26px; }
+  .camp > summary { padding: 12px 14px; gap: 10px; }
+  .camp-title { flex-basis: 0; flex-grow: 1; }
+  .camp-sum { flex-basis: 100%; display: flex; justify-content: space-between; align-items: baseline; text-align: left; }
+  .camp-sum .num { font-size: 18px; }
+  .camp > summary .btn { min-height: 34px; padding: 5px 10px; font-size: 13px; }
+  .tablewrap table { min-width: 0; }
+  .tablewrap thead { display: none; }
+  .tablewrap table, .tablewrap tbody { display: block; }
+  .tablewrap tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding: 12px 14px; border-top: 1px solid var(--line); align-items: start; }
+  .tablewrap tbody tr:first-child { border-top: 0; }
+  .tablewrap td { display: block; padding: 0; border: 0; text-align: left; min-width: 0; }
+  .tablewrap td.r { text-align: left; }
+  .tablewrap td.c-item { grid-column: 1 / -1; font-weight: 600; font-size: 15px; }
+  .tablewrap td .note { max-width: none; font-weight: 400; }
+  .tablewrap td.c-type, .tablewrap td.c-loc, .tablewrap td.c-rate { grid-column: 1; color: var(--muted); font-size: 13px; }
+  .tablewrap td.c-huf { grid-column: 2; grid-row: 2 / span 3; text-align: right; font-size: 16px; font-weight: 700; align-self: start; }
+  .tablewrap td.c-stat { grid-column: 1; margin-top: 4px; }
+  .tablewrap td.c-act { grid-column: 2; text-align: right; }
+  .hrow { gap: 8px; }
+  .tablewrap tr.sec, .tablewrap tr.sub, .tablewrap tr.emptyrow { display: block; padding: 0; }
+  .tablewrap tr.sec td, .tablewrap tr.sub td, .tablewrap tr.emptyrow td { padding: 9px 14px; }
+  .sur-table td.s-name { grid-column: 1; font-size: 15px; }
+  .sur-table td.s-avail { grid-column: 2; grid-row: 1; text-align: right; }
+  .sur-table td.s-loc { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
+  .sur-table td.s-price { grid-column: 1 / -1; font-size: 14px; }
+  .sur-table td.s-contact { grid-column: 1 / -1; }
+  .sur-table td.s-contact:empty, .sur-table td.s-price:empty { display: none; }
+  .sur-table td.s-act { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 4px; }
+  .sur-table td.s-act .btn { flex: 1; }
+  .sur-table .ds { max-width: none; }
+  .sur-table tr.it td:first-child { padding-left: 0 !important; box-shadow: none !important; }
+  .sur-table tr.it { box-shadow: inset 3px 0 0 var(--tc); }
+}
+
 /* ---- v7: típus- és használat szerinti elkülönítés ---- */
 :root { --c-plaza: #0A7A3B; --c-kozter: #1F5FBF; --c-metro: #8A3FB8; --c-jarmu: #A35A00; --c-online: #0B7480; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c-plaza: #4CD98A; --c-kozter: #7FB0FF; --c-metro: #C99AF0; --c-jarmu: #F0B35A; --c-online: #5FD3DE; } }
@@ -921,13 +964,13 @@ td.dim, td.dim .num { color: var(--muted); }
     else huf = fmtHuf(lineTotal(r));
     var vatTag = r.vat && r.vat !== 'Nincs jelölve' ? r.vat.toLowerCase() : '';
     var tr = el('tr', null,
-      el('td', null, r.item || '–', r.note ? el('span', { class: 'note', text: r.note }) : null),
-      el('td', { text: r.type || '' }),
-      el('td', { text: r.location || '' }),
-      el('td', { class: 'r' }, el('span', { class: 'num', text: r.status === 'Összeg hiányzik' ? '–' : rate }), vatTag ? el('span', { class: 'vatTag', text: vatTag }) : null),
-      el('td', { class: 'r' + (dim ? ' dim' : '') }, el('span', { class: 'num', text: huf }), r.status === 'Tervezett' ? el('span', { class: 'vatTag', text: 'nem számít bele' }) : null),
-      el('td', null, statusPill(r.status)),
-      el('td', { class: 'r' }, state.canWrite ? el('button', { class: 'btn ghost', type: 'button', 'aria-label': 'Szerkesztés: ' + (r.item || ''), text: 'Szerkeszt', onclick: function () { openPanel(r.id); } }) : null));
+      el('td', { class: 'c-item' }, r.item || '–', r.note ? el('span', { class: 'note', text: r.note }) : null),
+      el('td', { class: 'c-type', text: r.type || '' }),
+      el('td', { class: 'c-loc', text: r.location || '' }),
+      el('td', { class: 'r c-rate' }, el('span', { class: 'num', text: r.status === 'Összeg hiányzik' ? '–' : rate }), vatTag ? el('span', { class: 'vatTag', text: vatTag }) : null),
+      el('td', { class: 'r c-huf' + (dim ? ' dim' : '') }, el('span', { class: 'num', text: huf }), r.status === 'Tervezett' ? el('span', { class: 'vatTag', text: 'nem számít bele' }) : null),
+      el('td', { class: 'c-stat' }, statusPill(r.status)),
+      el('td', { class: 'r c-act' }, state.canWrite ? el('button', { class: 'btn ghost', type: 'button', 'aria-label': 'Szerkesztés: ' + (r.item || ''), text: 'Szerkeszt', onclick: function () { openPanel(r.id); } }) : null));
     return tr;
   }
 
@@ -1267,14 +1310,14 @@ td.dim, td.dim .num { color: var(--muted); }
   }
 
   function surRow(r, mode) {
-    var cells = [el('td', null, el('span', { class: 'nm', text: r.name || '–' }),
+    var cells = [el('td', { class: 's-name' }, el('span', { class: 'nm', text: r.name || '–' }),
       r.desc ? el('span', { class: 'ds', text: r.desc }) : null,
       r.detail ? el('span', { class: 'ds', text: r.detail }) : null)];
-    if (mode === 'contact') cells.push(el('td', { text: r.loc || '' }));
-    cells.push(el('td', null, availPill(r)));
-    cells.push(priceCell(r));
-    cells.push(contactCell(r));
-    cells.push(el('td', { class: 'r' }, GENERIC_LOCS.slice(0, 2).indexOf(r.loc) !== -1 ? null : el('button', { class: 'btn primary bkbtn', type: 'button', 'aria-label': 'Foglalás: ' + (r.name || ''), text: 'Foglalás', onclick: function () { openBook(r.id); } }), state.canWrite ? el('button', { class: 'btn ghost', type: 'button', 'aria-label': 'Szerkesztés: ' + (r.name || ''), text: 'Szerkeszt', onclick: function () { openSur(r.id); } }) : null));
+    if (mode === 'contact') cells.push(el('td', { class: 's-loc', text: r.loc || '' }));
+    cells.push(el('td', { class: 's-avail' }, availPill(r)));
+    var pc = priceCell(r); pc.classList.add('s-price'); cells.push(pc);
+    var cc2 = contactCell(r); cc2.classList.add('s-contact'); cells.push(cc2);
+    cells.push(el('td', { class: 'r s-act' }, GENERIC_LOCS.slice(0, 2).indexOf(r.loc) !== -1 ? null : el('button', { class: 'btn primary bkbtn', type: 'button', 'aria-label': 'Foglalás: ' + (r.name || ''), text: 'Foglalás', onclick: function () { openBook(r.id); } }), state.canWrite ? el('button', { class: 'btn ghost', type: 'button', 'aria-label': 'Szerkesztés: ' + (r.name || ''), text: 'Szerkeszt', onclick: function () { openSur(r.id); } }) : null));
     return el('tr', { class: 'it ' + catCls(r.cat) }, cells);
   }
 
