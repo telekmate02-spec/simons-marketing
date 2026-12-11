@@ -1810,7 +1810,15 @@ td.dim, td.dim .num { color: var(--muted); }
     (function () {
       var b = $('addSurBtn'), m = $('addMenu');
       function close() { m.hidden = true; b.setAttribute('aria-expanded', 'false'); }
-      b.addEventListener('click', function (e) { e.stopPropagation(); m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); if (!m.hidden) $('addLocItem').focus(); });
+      function place() {
+        var r = b.getBoundingClientRect(), w = Math.min(220, window.innerWidth - 32);
+        var left = Math.max(16, Math.min(r.right - w, window.innerWidth - w - 16));
+        m.style.position = 'fixed'; m.style.width = w + 'px'; m.style.minWidth = '0'; m.style.right = 'auto';
+        m.style.left = left + 'px'; m.style.top = (r.bottom + 6) + 'px'; m.style.zIndex = '60';
+      }
+      b.addEventListener('click', function (e) { e.stopPropagation(); m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); if (!m.hidden) { place(); $('addLocItem').focus(); } });
+      window.addEventListener('resize', function () { if (!m.hidden) place(); });
+      window.addEventListener('scroll', function () { if (!m.hidden) close(); }, true);
       $('addLocItem').addEventListener('click', function () { close(); openLoc(); });
       $('addSurItem').addEventListener('click', function () { close(); openSur(null); });
       document.addEventListener('click', function (e) { if (!m.hidden && !m.contains(e.target)) close(); });
