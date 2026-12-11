@@ -181,6 +181,11 @@ body.nav-open #side { transform: none; visibility: visible; transition: transfor
 #side .navbtn[aria-current="page"] { color: var(--accent-text); background: color-mix(in srgb, var(--brand) 12%, var(--surface)); }
 #navscrim { position: fixed; inset: 0; z-index: 29; background: rgba(0, 0, 0, 0.4); }
 .tabs { display: none; }
+.addwrap { position: relative; display: inline-block; }
+.addmenu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 12; min-width: 170px; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.2); display: grid; gap: 2px; }
+.addmenu[hidden] { display: none; }
+.addmenu button { text-align: left; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; padding: 10px 12px; border-radius: 8px; cursor: pointer; }
+.addmenu button:hover, .addmenu button:focus-visible { background: var(--surface-2); }
 .menubtn { flex: none; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.55); background: transparent; color: #fff; border-radius: 10px; cursor: pointer; margin-right: 4px; }
 .menubtn:hover { background: rgba(255,255,255,0.14); }
 .menubtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
@@ -409,7 +414,13 @@ td.dim, td.dim .num { color: var(--muted); }
       <button class="btn" id="importBtn" type="button" hidden>Adatimport</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
       <button class="btn" id="logoutBtn" type="button">Kilépés</button>
-      <button class="btn" id="addLocBtn" type="button">Új lokáció</button>
+      <span class="addwrap" id="addWrap" hidden>
+        <button class="btn primary" id="addSurBtn" type="button" aria-haspopup="true" aria-expanded="false">Hozzáadás ▾</button>
+        <div class="addmenu" id="addMenu" role="menu" hidden>
+          <button type="button" role="menuitem" id="addLocItem">Új lokáció</button>
+          <button type="button" role="menuitem" id="addSurItem">Új felület</button>
+        </div>
+      </span>
       <button class="btn primary" id="addBtn" type="button">Új tétel</button>
     </div>
   </div>
@@ -1041,7 +1052,7 @@ td.dim, td.dim .num { color: var(--muted); }
     $('panel').hidden = true;
     if ($('spanel').hidden && $('cpanel').hidden && $('bpanel').hidden && $('lpanel').hidden) $('scrim').hidden = true;
     state.editing = null;
-    $('addBtn').focus();
+    (state.view === 'sur' ? $('addSurBtn') : $('addBtn')).focus();
   }
   function writeError(err) {
     var code = err && err.code;
@@ -1380,9 +1391,10 @@ td.dim, td.dim .num { color: var(--muted); }
     Array.prototype.forEach.call(document.querySelectorAll('#side .navbtn'), function (b) {
       if (b.getAttribute('data-view') === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    $('addBtn').textContent = v === 'sur' ? 'Új felület' : 'Új tétel';
-    $('addBtn').hidden = v === 'home' || !state.canWrite;
-    $('addLocBtn').hidden = v !== 'sur' || !state.canWrite;
+    $('addBtn').textContent = 'Új tétel';
+    $('addBtn').hidden = v !== 'exp' || !state.canWrite;
+    $('addWrap').hidden = v !== 'sur' || !state.canWrite;
+    $('addMenu').hidden = true;
     var h = HASHES[v];
     if (location.hash !== h) { try { history.replaceState(null, '', location.pathname + location.search + h); } catch (e) { /* ignore */ } }
     window.scrollTo(0, 0);
@@ -1438,7 +1450,7 @@ td.dim, td.dim .num { color: var(--muted); }
     $('spanel').hidden = true;
     if ($('panel').hidden && $('cpanel').hidden && $('bpanel').hidden && $('lpanel').hidden) $('scrim').hidden = true;
     state.sEditing = null;
-    $('addBtn').focus();
+    (state.view === 'sur' ? $('addSurBtn') : $('addBtn')).focus();
   }
   function newSurId() { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
 
@@ -1777,7 +1789,16 @@ td.dim, td.dim .num { color: var(--muted); }
   /* ---------- wiring ---------- */
   function bind() {
     fillStaticSelects();
-    $('addBtn').addEventListener('click', function () { if (state.view === 'sur') openSur(null); else openPanel(null); });
+    $('addBtn').addEventListener('click', function () { openPanel(null); });
+    (function () {
+      var b = $('addSurBtn'), m = $('addMenu');
+      function close() { m.hidden = true; b.setAttribute('aria-expanded', 'false'); }
+      b.addEventListener('click', function (e) { e.stopPropagation(); m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); if (!m.hidden) $('addLocItem').focus(); });
+      $('addLocItem').addEventListener('click', function () { close(); openLoc(); });
+      $('addSurItem').addEventListener('click', function () { close(); openSur(null); });
+      document.addEventListener('click', function (e) { if (!m.hidden && !m.contains(e.target)) close(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { close(); b.focus(); } });
+    })();
     (function () {
       var mb = $('menuBtn');
       function setNav(open) {
@@ -1903,7 +1924,6 @@ td.dim, td.dim .num { color: var(--muted); }
     makeCombo('s-loc', allLocs, 'Új lokáció…', 'Lokáció');
     makeCombo('f-location', allLocs, 'Új helyszín…', 'Helyszín');
     makeCombo('f-campaign', campNames, 'Új kampány…', 'Kampány');
-    $('addLocBtn').addEventListener('click', openLoc);
     $('lCloseBtn').addEventListener('click', closeLoc);
     $('lCancelBtn').addEventListener('click', closeLoc);
     $('locForm').addEventListener('submit', saveLoc);
