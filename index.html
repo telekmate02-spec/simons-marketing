@@ -329,6 +329,11 @@ td.dim, td.dim .num { color: var(--muted); }
   .bar.brand h1 { font-size: 16px; }
 }
 
+.invbanner { background: color-mix(in srgb, var(--brand) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--line)); border-radius: 12px; padding: 12px 14px; font-size: 13px; }
+.invbanner p { margin: 0 0 8px; }
+.invchoice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.invchoice span { color: var(--muted); }
+.invchoice .btn { padding: 5px 12px; min-height: 32px; }
 /* ---- telefonos finomhangolás ---- */
 @media (max-width: 600px) {
   body { font-size: 15px; }
@@ -458,6 +463,8 @@ td.dim, td.dim .num { color: var(--muted); }
       <button class="btn" id="instBtn" type="button" hidden>Telepítés</button>
       <button class="btn" id="importBtn" type="button" hidden>Adatimport</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <button class="btn" id="invBtn" type="button" hidden>Számla feltöltése</button>
+      <input type="file" id="invFile" accept="application/pdf,image/*" hidden>
       <span class="addwrap" id="addWrap" hidden>
         <button class="btn primary" id="addSurBtn" type="button" aria-haspopup="true" aria-expanded="false">Hozzáadás ▾</button>
         <div class="addmenu" id="addMenu" role="menu" hidden>
@@ -550,6 +557,12 @@ td.dim, td.dim .num { color: var(--muted); }
   </header>
   <form id="expForm" novalidate>
     <div class="form-body">
+      <div class="full invbanner" id="invBanner" hidden>
+        <p id="invInfo"></p>
+        <div class="invchoice"><span>Melyik összeg kerüljön a tételre?</span>
+          <button class="btn" type="button" id="invNet">Nettó</button>
+          <button class="btn" type="button" id="invGross">Bruttó</button></div>
+      </div>
       <div class="field full"><label for="f-campaign">Kampány</label><input id="f-campaign" autocomplete="off" placeholder="Új kampány neve"></div>
       <div class="field full"><label for="f-item">Tétel</label><input id="f-item" autocomplete="off" placeholder="pl. Billboard, Stúdió bérlés"></div>
       <div class="field"><label for="f-type">Költségtípus</label><select id="f-type"></select></div>
@@ -696,6 +709,7 @@ td.dim, td.dim .num { color: var(--muted); }
     <button type="button" id="loginReset">Elfelejtett jelszó</button>
   </form>
 </div>
+<script src="invoice.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -1077,6 +1091,7 @@ td.dim, td.dim .num { color: var(--muted); }
     state.editing = r ? r.id : null;
     delArmed = null;
     $('panelTitle').textContent = r ? 'Tétel szerkesztése' : 'Új tétel';
+    $('invBanner').hidden = true;
     $('formErr').textContent = '';
     $('delBtn').hidden = !r;
     $('delBtn').textContent = 'Törlés';
@@ -1443,6 +1458,7 @@ td.dim, td.dim .num { color: var(--muted); }
     });
     $('addBtn').textContent = 'Új tétel';
     $('addBtn').hidden = v !== 'exp' || !state.canWrite;
+    $('invBtn').hidden = v !== 'exp' || !state.canWrite;
     $('addWrap').hidden = v !== 'sur' || !state.canWrite;
     $('addMenu').hidden = true;
     var h = HASHES[v];
@@ -1847,7 +1863,52 @@ td.dim, td.dim .num { color: var(--muted); }
   }
 
   /* ---------- wiring ---------- */
+  var invData = null;
+  function fmtN(n) { return n == null ? '–' : Number(n).toLocaleString('hu-HU', { maximumFractionDigits: 2 }); }
+  function pickInv(kind) {
+    if (!invData) return;
+    var v = kind === 'gross' ? invData.gross : invData.net;
+    if (v == null) return;
+    $('f-amount').value = String(v).replace('.', ',');
+    $('f-vat').value = kind === 'gross' ? 'Bruttó' : 'Nettó';
+    $('f-currency').value = invData.currency;
+    $('invNet').classList.toggle('primary', kind !== 'gross');
+    $('invGross').classList.toggle('primary', kind === 'gross');
+  }
+  function handleInvoice(file) {
+    if (!file) return;
+    if (!window.Invoice) { setStatus('A számlafeldolgozó nem töltődött be, frissítsd az oldalt.', true); return; }
+    setStatus('Számla feldolgozása…');
+    window.Invoice.extract(file, function (m) { setStatus(m); }).then(function (text) {
+      var d = window.Invoice.parse(text);
+      setStatus('');
+      invData = d;
+      openPanel(null);
+      $('panelTitle').textContent = 'Új tétel számlából';
+      $('f-campaign').value = ''; syncCombo('f-campaign');
+      $('f-item').value = d.name || '';
+      $('f-type').value = d.type;
+      $('f-qty').value = '1'; $('f-unit').value = 'egyszeri';
+      $('f-status').value = 'Elszámolt';
+      $('f-month').value = d.month || '';
+      $('f-note').value = d.note || '';
+      var found = [];
+      if (d.net != null) found.push('nettó ' + fmtN(d.net) + ' ' + d.currency);
+      if (d.gross != null && d.gross !== d.net) found.push('bruttó ' + fmtN(d.gross) + ' ' + d.currency);
+      $('invInfo').textContent = (found.length || d.name ? 'Kitöltve a számlából' + (d.supplier ? ' (' + d.supplier + ')' : '') + (found.length ? ': ' + found.join(', ') : '') + '. ' : 'Ebből a számlából nem sikerült összeget kiolvasni. ') + 'Válaszd ki a kampányt, és ellenőrizd az adatokat mentés előtt.';
+      $('invNet').disabled = d.net == null; $('invGross').disabled = d.gross == null;
+      $('invBanner').hidden = false;
+      if (d.net != null) pickInv('net'); else if (d.gross != null) pickInv('gross');
+      else { $('f-amount').value = ''; $('f-status').value = 'Összeg hiányzik'; }
+      $('f-campaign-sel').focus();
+    }).catch(function (ex) { setStatus((ex && ex.message) || 'A számlát nem sikerült feldolgozni.', true); writeError(ex); });
+  }
+
   function bind() {
+    $('invBtn').addEventListener('click', function () { $('invFile').value = ''; $('invFile').click(); });
+    $('invFile').addEventListener('change', function () { handleInvoice($('invFile').files[0]); });
+    $('invNet').addEventListener('click', function () { pickInv('net'); });
+    $('invGross').addEventListener('click', function () { pickInv('gross'); });
     $('c-one').addEventListener('change', syncOne);
     $('c-start').addEventListener('input', function () { if ($('c-one').checked) $('c-end').value = $('c-start').value; });
     fillStaticSelects();
